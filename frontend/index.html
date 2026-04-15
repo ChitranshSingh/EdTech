@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="Shala Saathi — Offline-first rural education platform for teachers. Attendance, lesson plans, innovation guides, and student health tracking.">
+    <meta name="theme-color" content="#0a1628">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Shala Saathi — शाला साथी</title>
+    <link rel="manifest" href="/manifest.json">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<div id="app">
+    <!-- ═══ Header ═══ -->
+    <header class="header" id="main-header">
+        <div class="header-brand">
+            <span class="logo">🏫</span>
+            <h1>Shala <span>Saathi</span></h1>
+        </div>
+        <div class="header-actions">
+            <div class="status-pill online" id="status-pill">
+                <span class="status-dot"></span>
+                <span id="status-text">Online</span>
+            </div>
+            <div class="lang-toggle">
+                <button class="lang-btn active" data-lang="english" id="btn-en">EN</button>
+                <button class="lang-btn" data-lang="hindi" id="btn-hi">हिं</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ═══ Page: Home ═══ -->
+    <div class="page active" id="page-home">
+        <p class="section-title" id="lbl-agents">Agents</p>
+        <div class="agent-grid">
+            <div class="agent-card attendance" onclick="navigateTo('attendance')" id="card-attendance">
+                <span class="icon">📋</span>
+                <div class="label" id="lbl-attendance">Attendance</div>
+                <div class="sublabel" id="sub-attendance">QR Scan</div>
+            </div>
+            <div class="agent-card lessons" onclick="navigateTo('lessons')" id="card-lessons">
+                <span class="icon">📖</span>
+                <div class="label" id="lbl-lessons">Lesson Plan</div>
+                <div class="sublabel" id="sub-lessons">AI Architect</div>
+            </div>
+            <div class="agent-card innovation" onclick="navigateTo('innovation')" id="card-innovation">
+                <span class="icon">💡</span>
+                <div class="label" id="lbl-innovation">Innovation</div>
+                <div class="sublabel" id="sub-innovation">No-Tech Guide</div>
+            </div>
+            <div class="agent-card health" onclick="navigateTo('health')" id="card-health">
+                <span class="icon">🍱</span>
+                <div class="label" id="lbl-health">Health & Meals</div>
+                <div class="sublabel" id="sub-health">Student Care</div>
+            </div>
+        </div>
+
+        <p class="section-title" id="lbl-tip-section">Today's Teaching Tip</p>
+        <div class="tip-card">
+            <div class="tip-header">
+                <span class="tip-icon">💬</span>
+                <span class="tip-label" id="lbl-tip-tag">Teaching Tip</span>
+            </div>
+            <p class="tip-text" id="tip-text">Loading tip...</p>
+            <button class="tip-refresh" onclick="loadRandomTip()" id="btn-refresh-tip">↻ New Tip</button>
+        </div>
+    </div>
+
+    <!-- ═══ Page: Attendance ═══ -->
+    <div class="page" id="page-attendance">
+        <div class="back-row">
+            <button class="back-btn" onclick="navigateTo('home')">←</button>
+            <h2 class="page-title" id="title-attendance">📋 Attendance</h2>
+        </div>
+
+        <button class="big-btn big-btn-amber" onclick="startQRScan()" id="btn-scan">
+            <span class="btn-icon">📷</span>
+            <span id="lbl-scan-btn">Scan Staff Room QR Code</span>
+        </button>
+
+        <div id="qr-reader"></div>
+
+        <div id="scan-success" style="display:none;">
+            <div class="alert-card alert-low">
+                <div class="alert-message" id="scan-msg">✅ Attendance Recorded!</div>
+                <div class="alert-suggestion" id="scan-time-display"></div>
+            </div>
+        </div>
+
+        <p class="section-title" style="margin-top:24px;" id="lbl-history">Scan History</p>
+        <div id="attendance-list">
+            <div class="empty-state" id="empty-attendance">
+                <div class="empty-icon">📋</div>
+                <p id="lbl-no-scans">No attendance records yet. Scan the QR code to start.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ Page: Lesson Architect ═══ -->
+    <div class="page" id="page-lessons">
+        <div class="back-row">
+            <button class="back-btn" onclick="navigateTo('home')">←</button>
+            <h2 class="page-title" id="title-lessons">📖 Lesson Architect</h2>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" id="lbl-topic">Topic</label>
+            <input type="text" class="form-input" id="input-topic" placeholder="e.g. Gravity, Fractions, Photosynthesis...">
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" id="lbl-grade">Grade / Class</label>
+            <div class="grade-grid">
+                <button class="grade-btn" data-grade="1" onclick="selectGrade(1)">1</button>
+                <button class="grade-btn active" data-grade="2" onclick="selectGrade(2)">2</button>
+                <button class="grade-btn" data-grade="3" onclick="selectGrade(3)">3</button>
+                <button class="grade-btn" data-grade="4" onclick="selectGrade(4)">4</button>
+                <button class="grade-btn" data-grade="5" onclick="selectGrade(5)">5</button>
+            </div>
+        </div>
+
+        <button class="big-btn big-btn-blue" onclick="generateLesson()" id="btn-generate">
+            <span class="btn-icon">✨</span>
+            <span id="lbl-generate-btn">Generate Lesson Plan</span>
+        </button>
+
+        <div class="loader" id="lesson-loader">
+            <div class="spinner"></div>
+            <div class="loader-text" id="lbl-generating">Creating lesson with local materials...</div>
+        </div>
+
+        <div id="lesson-result"></div>
+    </div>
+
+    <!-- ═══ Page: Innovation Guide ═══ -->
+    <div class="page" id="page-innovation">
+        <div class="back-row">
+            <button class="back-btn" onclick="navigateTo('home')">←</button>
+            <h2 class="page-title" id="title-innovation">💡 Innovation Guide</h2>
+        </div>
+
+        <p class="section-title" id="lbl-pick-subject">Pick a Subject</p>
+        <div class="subject-grid">
+            <button class="subject-btn active" data-subject="Science" onclick="selectSubject('Science', this)">
+                <span class="subj-icon">🔬</span>
+                <span id="lbl-science">Science</span>
+            </button>
+            <button class="subject-btn" data-subject="Math" onclick="selectSubject('Math', this)">
+                <span class="subj-icon">🔢</span>
+                <span id="lbl-math">Math</span>
+            </button>
+            <button class="subject-btn" data-subject="Language" onclick="selectSubject('Language', this)">
+                <span class="subj-icon">📝</span>
+                <span id="lbl-language">Language</span>
+            </button>
+            <button class="subject-btn" data-subject="Social" onclick="selectSubject('Social Studies', this)">
+                <span class="subj-icon">🌍</span>
+                <span id="lbl-social">Social</span>
+            </button>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" id="lbl-custom-topic">Or Enter a Topic</label>
+            <div style="display:flex; gap:10px;">
+                <input type="text" class="form-input" id="input-innovation-topic" placeholder="e.g. Gravity, Water Cycle...">
+                <button class="big-btn big-btn-green" style="min-width:64px;width:auto;padding:0 20px;" onclick="generateInnovation()" id="btn-innovate">Go</button>
+            </div>
+        </div>
+
+        <div class="loader" id="innovation-loader">
+            <div class="spinner"></div>
+            <div class="loader-text">Finding no-tech activities...</div>
+        </div>
+
+        <div id="activities-list">
+            <div class="loader active" id="activities-initial-loader">
+                <div class="spinner"></div>
+                <div class="loader-text">Loading activities...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ Page: Health & Meals ═══ -->
+    <div class="page" id="page-health">
+        <div class="back-row">
+            <button class="back-btn" onclick="navigateTo('home')">←</button>
+            <h2 class="page-title" id="title-health">🍱 Health & Meals</h2>
+        </div>
+
+        <!-- Student Health Logger -->
+        <p class="section-title" id="lbl-class-health">Class Health Check</p>
+
+        <div class="form-group">
+            <label class="form-label" id="lbl-total-students">Total Students Present</label>
+            <div class="counter">
+                <button class="counter-btn" onclick="adjustCounter('total', -1)">−</button>
+                <span class="counter-value" id="count-total">30</span>
+                <button class="counter-btn" onclick="adjustCounter('total', 1)">+</button>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" id="lbl-tired-students">Students Looking Tired / Lethargic</label>
+            <div class="counter">
+                <button class="counter-btn" onclick="adjustCounter('lethargic', -1)">−</button>
+                <span class="counter-value" id="count-lethargic">0</span>
+                <button class="counter-btn" onclick="adjustCounter('lethargic', 1)">+</button>
+            </div>
+        </div>
+
+        <button class="big-btn big-btn-purple" onclick="submitHealthCheck()" id="btn-health-check">
+            <span class="btn-icon">🩺</span>
+            <span id="lbl-health-btn">Get Health Suggestion</span>
+        </button>
+
+        <div id="health-result"></div>
+
+        <p class="section-title" style="margin-top:28px;" id="lbl-energizers">Quick Energizers</p>
+        <div id="energizers-list">
+            <div class="loader active" id="energizers-loader">
+                <div class="spinner"></div>
+                <div class="loader-text">Loading energizers...</div>
+            </div>
+        </div>
+
+        <!-- Meal Tracker -->
+        <p class="section-title" style="margin-top:28px;" id="lbl-meal-tracker">Mid-Day Meal Log</p>
+        <div style="display:flex; gap:10px; margin-bottom:12px;">
+            <input type="text" class="form-input" id="input-meal-item" placeholder="Item name (e.g. Rice, Dal...)">
+            <input type="text" class="form-input" style="max-width:100px;" id="input-meal-qty" placeholder="Qty">
+        </div>
+        <button class="big-btn big-btn-outline" onclick="logMeal()" id="btn-log-meal" style="min-height:50px;font-size:14px;">
+            <span class="btn-icon">➕</span>
+            <span id="lbl-log-meal-btn">Add Meal Item</span>
+        </button>
+
+        <div id="meals-list" style="margin-top:14px;"></div>
+    </div>
+
+    <!-- ═══ Bottom Navigation ═══ -->
+    <nav class="bottom-nav" id="bottom-nav">
+        <button class="nav-item active" onclick="navigateTo('home')" data-page="home" id="nav-home">
+            <span class="nav-icon">🏠</span>
+            <span>Home</span>
+        </button>
+        <button class="nav-item" onclick="navigateTo('attendance')" data-page="attendance" id="nav-attendance">
+            <span class="nav-icon">📋</span>
+            <span>Attend</span>
+        </button>
+        <button class="nav-item" onclick="navigateTo('lessons')" data-page="lessons" id="nav-lessons">
+            <span class="nav-icon">📖</span>
+            <span>Lesson</span>
+        </button>
+        <button class="nav-item" onclick="navigateTo('innovation')" data-page="innovation" id="nav-innovation">
+            <span class="nav-icon">💡</span>
+            <span>Ideas</span>
+        </button>
+        <button class="nav-item" onclick="navigateTo('health')" data-page="health" id="nav-health">
+            <span class="nav-icon">🍱</span>
+            <span>Health</span>
+        </button>
+    </nav>
+</div>
+
+<!-- Toast notification -->
+<div class="toast" id="toast"></div>
+
+<!-- QR Scanner Library -->
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+<!-- Main App -->
+<script src="/js/app.js"></script>
+
+<script>
+    // Register Service Worker
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js')
+            .then(() => console.log('[SW] Registered'))
+            .catch(err => console.log('[SW] Registration failed:', err));
+    }
+</script>
+</body>
+</html>
